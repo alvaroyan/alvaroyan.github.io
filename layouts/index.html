@@ -39,23 +39,11 @@
         <div class="portrait-column">
           <div class="portrait-frame">
             {{- $author := site.GetPage "/authors/admin" -}}
-            {{- $avatar := $author.Resources.GetMatch "avatar.gif" -}}
-            {{- $still := $author.Resources.GetMatch "avatar-still.jpg" -}}
-            {{- if $avatar -}}
-              {{- $animated := $avatar.Resize "340x gif" -}}
-              <picture>
-                {{- with $still }}
-                <source id="portrait-still" media="(prefers-reduced-motion: reduce)" srcset="{{ .RelPermalink }}">
-                {{- end }}
-                <img class="portrait" src="{{ $animated.RelPermalink }}" width="{{ $animated.Width }}" height="{{ $animated.Height }}" alt="Portrait of Álvaro Yángüez" fetchpriority="high" decoding="async">
-              </picture>
+            {{- with $author.Resources.GetMatch "avatar.gif" -}}
+              {{- $animated := .Resize "340x gif" -}}
+              <img class="portrait" src="{{ $animated.RelPermalink }}" width="{{ $animated.Width }}" height="{{ $animated.Height }}" alt="Portrait of Álvaro Yángüez" fetchpriority="high" decoding="async">
             {{- end -}}
           </div>
-          {{- if and $avatar $still }}
-          <div id="portrait-controls" hidden>
-            <button class="button button-secondary" type="button">Play animation</button>
-          </div>
-          {{- end }}
           <div class="portrait-links" aria-label="Álvaro Yángüez online profiles">
             {{- range $profile := $author.Params.profiles -}}
               {{- $scheme := (urls.Parse $profile.url).Scheme -}}
@@ -214,27 +202,5 @@
     </section>
   </main>
   {{ partial "ay/footer.html" . }}
-  <script>
-    const portraitStill = document.getElementById('portrait-still');
-    if (portraitStill) {
-      const reducedMotion = window.matchMedia(portraitStill.media);
-      const controls = document.getElementById('portrait-controls');
-      const toggle = controls.querySelector('button');
-
-      function updateMotionPreference() {
-        portraitStill.media = reducedMotion.media;
-        toggle.textContent = 'Play animation';
-        controls.hidden = !reducedMotion.matches;
-      }
-
-      toggle.addEventListener('click', () => {
-        const playing = portraitStill.media === 'not all';
-        portraitStill.media = playing ? reducedMotion.media : 'not all';
-        toggle.textContent = playing ? 'Play animation' : 'Pause animation';
-      });
-      reducedMotion.addEventListener('change', updateMotionPreference);
-      updateMotionPreference();
-    }
-  </script>
 </body>
 </html>
